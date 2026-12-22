@@ -28,7 +28,12 @@ public class CatalogSeeder implements CommandLineRunner {
                 program("CRIT-SIM", "CR IT Solutions and Services", "Social Sector & Institutional Management", "NGO management, development projects and institutional documentation."),
                 program("CRIT-FARP", "CR IT Solutions and Services", "Financial Accounting & Regulatory Practices", "Bookkeeping, taxation awareness, financial records and compliance."),
                 program("CRIT-BPPM", "CR IT Solutions and Services", "Business Operations & People Management", "Office administration, HR coordination and professional workplace skills."),
-                program("CRIT-DSAET", "CR IT Solutions and Services", "Digital Solutions, AI & Emerging Technologies", "Digital marketing, AI applications, website solutions and emerging technologies.")
+                program("CRIT-DSAET", "CR IT Solutions and Services", "Digital Solutions, AI & Emerging Technologies", "Digital marketing, AI applications, website solutions and emerging technologies."),
+                program("CRIT-CESD", "CR IT Solutions and Services", "Community Engagement & Social Development", "Community outreach, social initiatives, civic participation and inclusive development."),
+                program("CRIT-CWRE", "CR IT Solutions and Services", "Communication, Workplace Readiness & Employability", "Professional communication, workplace etiquette, career readiness and employability skills."),
+                program("CRIT-CGDW", "CR IT Solutions and Services", "Child Growth, Development & Well-being", "Child development, learning support, safety, health and overall well-being."),
+                program("CRIT-TPLT", "CR IT Solutions and Services", "Teaching Practices, Learning Technology & Training", "Teaching methods, instructional design, learning technology and training delivery."),
+                program("CRIT-ESRL", "CR IT Solutions and Services", "Environmental Sustainability & Rural Livelihood Development", "Environmental awareness, sustainable practices and rural livelihood opportunities.")
         );
         java.util.Set<String> activeCodes = seedPrograms.stream().map(InternshipProgram::getCode).collect(java.util.stream.Collectors.toSet());
         programs.findAll().forEach(existing -> {
