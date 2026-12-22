@@ -6,6 +6,7 @@ import LatestInternships from "../../components/dashboard/LatestInternships";
 import RecentApplications from "../../components/dashboard/RecentApplications";
 import ProfileCompletion from "../../components/dashboard/ProfileCompletion";
 import QuickActions from "../../components/dashboard/QuickActions";
+import AcceptanceLetterCta from "../../components/dashboard/AcceptanceLetterCta";
 
 function Dashboard() {
     return (
@@ -13,6 +14,8 @@ function Dashboard() {
             <div className="space-y-4">
                 {/* Header Welcome Banner */}
                 <WelcomeBanner />
+
+                <AcceptanceLetterCta />
 
                 {/* KPI Metrics Dashboard Grid */}
                 <SummaryCards />

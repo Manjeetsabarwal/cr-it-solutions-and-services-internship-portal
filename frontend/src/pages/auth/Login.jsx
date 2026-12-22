@@ -55,7 +55,9 @@ function Login() {
     return (
         <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-zinc-50/50">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="flex justify-center items-center">\r\n                    <img src="/crit-logo.png" alt="CR IT Solutions and Services" className="h-14 w-auto max-w-[20rem] object-contain" />\r\n                </div>
+                <div className="flex justify-center items-center">
+                    <img src="/crit-logo.png" alt="CR IT Solutions and Services" className="h-14 w-auto max-w-[20rem] object-contain" />
+                </div>
                 <h2 className="mt-6 text-center text-3xl font-extrabold text-zinc-900 tracking-tight">
                     Welcome back
                 </h2>
@@ -146,8 +148,8 @@ function Login() {
                         </Link>
                     </div>
 
-                    <div className="mt-3 text-center text-sm">
-                        <Link to="/forgot-password" className="font-semibold text-teal-700 hover:underline">Forgot password?</Link>
+                    <div className="mt-4 text-center">
+                        <Link to="/forgot-password" className="inline-flex rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-100">Forgot password / Recover account</Link>
                     </div>
 
                     <div className="mt-4 border-t border-zinc-100 pt-4 text-center">
