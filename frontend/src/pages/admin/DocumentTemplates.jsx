@@ -12,9 +12,9 @@ const initial = {
     letterheadTopGapPoints: 150,
 };
 const templateTypes = [
-    { value: "mva", label: "MVA Trust letterhead" },
+    { value: "mva", label: "CR IT Solutions and Services letterhead" },
     { value: "ncpl", label: "NCPL letterhead" },
-    { value: "mva-certificate", label: "MVA Trust certificate" },
+    { value: "mva-certificate", label: "CR IT Solutions and Services certificate" },
     { value: "ncpl-certificate", label: "NCPL certificate" },
 ];
 const variables = ["${studentName}", "${registrationNumber}", "${college}", "${organization}", "${topic}", "${referenceNumber}", "${letterNumber}", "${issueDate}", "${verificationUrl}"];
@@ -69,7 +69,7 @@ function DocumentTemplates() {
         <div className="grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="mb-5 flex items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 font-black text-slate-950"><FileText size={17} />Letter wording</h2><p className="mt-1 text-xs text-slate-500">Only the paragraph after “Dear Candidate,” is editable.</p></div><button onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"><Save size={14} />{saving ? "Saving..." : "Save format"}</button></div>
-                <div className="grid gap-5">{field("mvaAcceptanceContent", "MVA Trust acceptance body", "We are pleased to accept your application...\nOur Organization Satisfy all the requirement...")} {field("ncplAcceptanceContent", "NCPL acceptance body", "We are pleased to accept your application...")} </div>
+                <div className="grid gap-5">{field("mvaAcceptanceContent", "CR IT Solutions and Services acceptance body", "We are pleased to accept your application...\nOur Organization Satisfy all the requirement...")} {field("ncplAcceptanceContent", "NCPL acceptance body", "We are pleased to accept your application...")} </div>
                 <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4"><label className="grid gap-1.5 text-xs font-bold text-amber-950">Top gap below letterhead (points)<input type="number" min="48" max="300" value={settings.letterheadTopGapPoints} onChange={e => setSettings({ ...settings, letterheadTopGapPoints: e.target.value })} className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-sm font-normal" /></label><p className="mt-2 text-xs leading-5 text-amber-800">Default 150 points. Increase this if the first title overlaps the uploaded letterhead.</p></div>
             </section>
             <section className="space-y-5">

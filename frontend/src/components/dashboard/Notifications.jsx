@@ -5,7 +5,7 @@ function Notifications() {
     const navigate = useNavigate();
     const notifications = [
         {
-            title: "Welcome to InternSphere",
+            title: "Welcome to CR IT Solutions and Services",
             description: "Your student dashboard account has been set up successfully.",
             time: "Today"
         },

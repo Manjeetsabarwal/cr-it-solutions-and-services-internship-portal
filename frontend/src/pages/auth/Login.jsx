@@ -56,10 +56,10 @@ function Login() {
         <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-zinc-50/50">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
                 <div className="flex justify-center items-center gap-2">
-                    <img src="/mva-trust-logo.png" alt="MVA Trust" className="h-8 w-auto object-contain" />
+                    <img src="/crit-logo.png" alt="CR IT Solutions and Services" className="h-8 w-auto object-contain" />
                     <img
-    src="/ncpl-logo.png"
-    alt="Nexcellent Consultancy Private Limited"
+    src="/crit-logo.png"
+    alt="CR IT Solutions and Services"
     className="h-10 w-auto max-w-[12rem] object-contain"
 />
                 </div>

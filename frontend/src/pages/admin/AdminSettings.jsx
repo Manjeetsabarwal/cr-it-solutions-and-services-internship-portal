@@ -182,14 +182,14 @@ function AdminSettings() {
                             <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
                                 <Info size={14} className="text-slate-500" />
                                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                                    About InternSphere
+                                    About CR IT Solutions and Services
                                 </h2>
                             </div>
 
                             <div className="space-y-2.5 text-[11px] text-slate-600">
                                 <div className="flex justify-between items-center border-b border-slate-50 pb-1.5">
                                     <span className="text-slate-400">Application</span>
-                                    <span className="font-semibold text-slate-900">InternSphere Portal</span>
+                                    <span className="font-semibold text-slate-900">CR IT Solutions and Services Portal</span>
                                 </div>
                                 <div className="flex justify-between items-center border-b border-slate-50 pb-1.5">
                                     <span className="text-slate-450">Version Release</span>
@@ -209,7 +209,7 @@ function AdminSettings() {
                                 </div>
                                 <div className="flex justify-between items-center border-b border-slate-50 pb-1.5">
                                     <span className="text-slate-450">System Developer</span>
-                                    <span className="font-semibold text-slate-900">Shriya Kushte</span>
+                                    <span className="font-semibold text-slate-900">CR IT Solutions and Services</span>
                                 </div>
                                 <div className="flex justify-between items-center">
                                     <span className="text-slate-450">Build State</span>

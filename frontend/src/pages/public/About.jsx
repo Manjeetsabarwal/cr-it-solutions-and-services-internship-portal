@@ -67,7 +67,7 @@ function About() {
                         </h1>
 
                         <p className="mt-5 text-sm md:text-base text-slate-500 leading-7 max-w-2xl">
-                            InternSphere is a Student Internship Portal that brings
+                            CR IT Solutions and Services is a Student Internship Portal that brings
                             internship discovery, profile management, applications,
                             status tracking, and notifications into one organized
                             platform.
@@ -109,7 +109,7 @@ function About() {
                             Internship opportunities are often spread across multiple
                             sources, while students also need to manage resumes,
                             application records, deadlines, and status updates.
-                            InternSphere brings these activities together in a single
+                            CR IT Solutions and Services brings these activities together in a single
                             workflow.
                         </p>
 
@@ -169,7 +169,7 @@ function About() {
                         </h2>
 
                         <p className="mt-3 text-sm text-slate-500 leading-6">
-                            InternSphere combines public internship discovery with
+                            CR IT Solutions and Services combines public internship discovery with
                             student and administrator workflows.
                         </p>
                     </div>

@@ -39,7 +39,7 @@ function WhyChooseUs() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
                 <div className="text-center max-w-xl mx-auto mb-8">
                     <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        Why Students Use InternSphere
+                        Why Students Use CR IT Solutions and Services
                     </h2>
                     <p className="text-xs md:text-sm text-slate-500 mt-2">
                         Equipped with core tools to match, apply, and monitor active internship pipelines.

@@ -74,7 +74,7 @@ function Support() {
             icon: Briefcase,
             question: "Can I apply to the same internship twice?",
             answer:
-                "No. InternSphere prevents duplicate applications for the same internship. You can track the existing application from the My Applications section."
+                "No. CR IT Solutions and Services prevents duplicate applications for the same internship. You can track the existing application from the My Applications section."
         },
         {
             category: "Applications",

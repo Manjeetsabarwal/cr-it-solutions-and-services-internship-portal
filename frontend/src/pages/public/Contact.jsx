@@ -114,7 +114,7 @@ function Contact() {
                             </p>
 
                             <p className="mt-3 text-xs font-semibold text-slate-700">
-                                support@internsphere.com
+                                support@critsolutionsandservices.com
                             </p>
 
                         </div>

@@ -51,7 +51,7 @@ function NotificationsPage() {
                     data = [
                         {
                             id: 1,
-                            title: "Welcome to InternSphere",
+                            title: "Welcome to CR IT Solutions and Services",
                             message: "Your student dashboard account has been set up successfully.",
                             isRead: false,
                             createdAt: new Date().toISOString(),
