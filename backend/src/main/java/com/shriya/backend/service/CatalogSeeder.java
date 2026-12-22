@@ -32,7 +32,7 @@ public class CatalogSeeder implements CommandLineRunner {
         );
         java.util.Set<String> activeCodes = seedPrograms.stream().map(InternshipProgram::getCode).collect(java.util.stream.Collectors.toSet());
         programs.findAll().forEach(existing -> {
-            if (!activeCodes.contains(existing.getCode()) && existing.isActive()) {
+            if (!activeCodes.contains(existing.getCode()) && Boolean.TRUE.equals(existing.getActive())) {
                 existing.setActive(false);
                 programs.save(existing);
             }
