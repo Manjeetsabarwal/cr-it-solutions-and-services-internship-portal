@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.shriya.backend.entity.StudentProfile;
+import com.shriya.backend.entity.StudentRegistration;
 import com.shriya.backend.repository.StudentProfileRepository;
 import com.shriya.backend.repository.StudentRegistrationRepository;
 import com.shriya.backend.enums.RegistrationStatus;
