@@ -50,7 +50,8 @@ function DocumentTemplates() {
         const data = new FormData();
         data.append("file", file);
         try {
-            await api.post(`/admin/documents/templates/${type}`, data, { headers: { "Content-Type": "multipart/form-data" } });
+            // Let the browser/Axios set the multipart boundary automatically.
+            await api.post(`/admin/documents/templates/${type}`, data);
             toast.success(`${templateTypes.find(t => t.value === type)?.label} uploaded`);
             setFile(null);
         } catch (e) { toast.error(e.response?.data?.message || "Could not upload template"); }

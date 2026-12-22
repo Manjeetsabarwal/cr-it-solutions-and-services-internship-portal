@@ -7,6 +7,7 @@ import "./index.css";
 
 import Home from "./pages/public/Home";
 import Login from "./pages/auth/Login";
+import ForgotPassword from "./pages/auth/ForgotPassword";
 import Register from "./pages/auth/Register";
 import Dashboard from "./pages/student/Dashboard";
 import BrowseInternships from "./pages/student/BrowseInternships";
@@ -83,6 +84,7 @@ createRoot(document.getElementById("root")).render(
         <Route path="/" element={<Home />} />
 
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         <Route path="/register" element={<Register />} />
         <Route path="/cafe/login" element={<InstructorLogin />} />

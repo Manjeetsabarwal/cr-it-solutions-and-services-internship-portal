@@ -3,6 +3,7 @@ package com.shriya.backend.service;
 import com.shriya.backend.dto.AuthResponse;
 import com.shriya.backend.dto.LoginRequest;
 import com.shriya.backend.dto.RegisterRequest;
+import com.shriya.backend.dto.StudentPasswordResetRequest;
 import com.shriya.backend.entity.User;
 import com.shriya.backend.enums.Role;
 import com.shriya.backend.repository.UserRepository;
@@ -16,6 +17,7 @@ import com.shriya.backend.repository.StudentRegistrationRepository;
 import com.shriya.backend.enums.RegistrationStatus;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -104,4 +106,45 @@ studentProfileRepository.save(profile);
             user.getRole().name()
     );
 }
+
+    public String resetStudentPassword(StudentPasswordResetRequest request) {
+        String email = normalize(request.getEmail());
+        String phone = normalize(request.getPhone());
+        String roll = normalize(request.getRollNumber());
+        String universityRoll = normalize(request.getUniversityRollNumber());
+        String newPassword = request.getNewPassword() == null ? "" : request.getNewPassword().trim();
+
+        if (newPassword.length() < 8) throw new IllegalArgumentException("New password must be at least 8 characters");
+        if (email.isBlank() && phone.isBlank()) throw new IllegalArgumentException("Enter your email or phone number");
+        boolean hasRoll = !roll.isBlank() || !universityRoll.isBlank();
+        if (phone.isBlank() && email.isBlank()) throw new IllegalArgumentException("Enter your email or phone number");
+        if (phone.isBlank() && !hasRoll) throw new IllegalArgumentException("Enter phone number or a college/university roll number");
+
+        StudentRegistration registration = registrationRepository.findAll().stream()
+                .filter(r -> matchesResetIdentity(r, email, phone, roll, universityRoll))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("The provided details do not match any student account"));
+        if (registration.getUser() == null) throw new IllegalArgumentException("This student account is not active yet");
+
+        String encoded = passwordEncoder.encode(newPassword);
+        registration.setPasswordHash(encoded);
+        registration.setUpdatedAt(LocalDateTime.now());
+        registrationRepository.save(registration);
+        User user = registration.getUser();
+        user.setPassword(encoded);
+        userRepository.save(user);
+        return "Password reset successfully. You can now sign in.";
+    }
+
+    private boolean matchesResetIdentity(StudentRegistration registration, String email, String phone, String roll, String universityRoll) {
+        boolean emailMatches = !email.isBlank() && email.equals(normalize(registration.getEmail()));
+        boolean phoneMatches = !phone.isBlank() && phone.equals(normalize(registration.getPhone()));
+        boolean rollMatches = !roll.isBlank() && roll.equals(normalize(registration.getRollNumber()));
+        boolean universityRollMatches = !universityRoll.isBlank() && universityRoll.equals(normalize(registration.getUniversityRollNumber()));
+        boolean primaryMatches = emailMatches || phoneMatches;
+        boolean secondFactorMatches = rollMatches || universityRollMatches;
+        return (emailMatches && phoneMatches) || (primaryMatches && secondFactorMatches);
+    }
+
+    private String normalize(String value) { return value == null ? "" : value.trim().toLowerCase(Locale.ROOT); }
 }

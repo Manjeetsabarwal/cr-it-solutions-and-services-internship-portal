@@ -59,14 +59,17 @@ public class PdfDocumentService {
         Path output = storageRoot.resolve(record.getDocumentId() + ".pdf");
         PortalSettings settings = settingsService.get();
         boolean acceptance = record.getType() == DocumentType.ACCEPTANCE_LETTER;
-        boolean mva = "MVA Trust".equalsIgnoreCase(student.getProgram().getProvider());
+        // The white-label portal stores the CR IT letterhead in the legacy
+        // MVA settings field. Any provider other than the legacy NCPL provider
+        // must use the CR IT artwork so newly regenerated PDFs use the upload.
+        boolean critLetterhead = !"NCPL".equalsIgnoreCase(student.getProgram().getProvider());
         String template = acceptance
-                ? (mva ? settings.getMvaLetterheadPath() : settings.getNcplLetterheadPath())
-                : (mva ? firstNonBlank(settings.getMvaCertificateTemplatePath(), settings.getCertificateTemplatePath())
+                ? (critLetterhead ? settings.getMvaLetterheadPath() : settings.getNcplLetterheadPath())
+                : (critLetterhead ? firstNonBlank(settings.getMvaCertificateTemplatePath(), settings.getCertificateTemplatePath())
                        : firstNonBlank(settings.getNcplCertificateTemplatePath(), settings.getCertificateTemplatePath()));
         String configuredContent = acceptance
-                ? (mva ? settings.getMvaAcceptanceContent() : settings.getNcplAcceptanceContent())
-                : (mva ? settings.getMvaCertificateContent() : settings.getNcplCertificateContent());
+                ? (critLetterhead ? settings.getMvaAcceptanceContent() : settings.getNcplAcceptanceContent())
+                : (critLetterhead ? settings.getMvaCertificateContent() : settings.getNcplCertificateContent());
 
         try (OutputStream stream = Files.newOutputStream(output)) {
             int topGap = settings.getLetterheadTopGapPoints() == null ? 150 : Math.max(48, settings.getLetterheadTopGapPoints());

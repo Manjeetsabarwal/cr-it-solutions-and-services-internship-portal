@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import com.shriya.backend.dto.LoginRequest;
 import com.shriya.backend.dto.AuthResponse;
+import com.shriya.backend.dto.StudentPasswordResetRequest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -26,5 +27,10 @@ public AuthResponse login(@RequestBody LoginRequest request) {
     System.out.println("LOGIN API HIT");
     return authService.login(request);
 }
+
+    @PostMapping("/reset-student-password")
+    public String resetStudentPassword(@RequestBody StudentPasswordResetRequest request) {
+        return authService.resetStudentPassword(request);
+    }
 
 }
