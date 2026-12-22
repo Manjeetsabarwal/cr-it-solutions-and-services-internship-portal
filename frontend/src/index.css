@@ -279,3 +279,71 @@ textarea::placeholder {
 *:focus-visible {
   outline-color: var(--crit-purple) !important;
 }
+/* CRIT readability pass */
+.bg-amber-50,
+.bg-yellow-50,
+.bg-orange-50,
+.bg-indigo-50,
+.bg-purple-50,
+.bg-rose-50,
+.bg-red-50 {
+  background-color: rgba(168, 85, 247, 0.12) !important;
+}
+
+.bg-amber-700,
+.bg-yellow-700,
+.bg-orange-700,
+.bg-indigo-600,
+.bg-indigo-700,
+.bg-purple-600,
+.bg-purple-700 {
+  background-color: var(--crit-purple) !important;
+}
+
+.text-amber-600,
+.text-amber-700,
+.text-amber-800,
+.text-amber-900,
+.text-yellow-600,
+.text-yellow-700,
+.text-orange-700 {
+  color: #f4c46a !important;
+}
+
+.text-indigo-600,
+.text-indigo-700,
+.text-purple-600,
+.text-purple-700 {
+  color: var(--crit-purple-bright) !important;
+}
+
+.text-red-600,
+.text-red-700,
+.text-red-800,
+.text-rose-600,
+.text-rose-700 {
+  color: #ff9b9b !important;
+}
+
+.text-teal-800,
+.text-teal-900 {
+  color: #d7b7ff !important;
+}
+
+.border-amber-200,
+.border-yellow-200,
+.border-orange-200,
+.border-indigo-100,
+.border-indigo-200,
+.border-purple-200,
+.border-red-200,
+.border-rose-200,
+.border-teal-200 {
+  border-color: rgba(168, 85, 247, 0.38) !important;
+}
+
+select option,
+select optgroup {
+  background: var(--crit-surface);
+  color: #f8f7fb;
+}

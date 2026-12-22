@@ -23,19 +23,27 @@ public class CatalogSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         List<InternshipProgram> seedPrograms = List.of(
-                program("MVA-SWV", "MVA Trust", "Social Welfare Volunteer Internship Program"),
-                program("MVA-BCC", "MVA Trust", "Bilingual Communication (Spoken English & Customer Support)"),
-                program("MVA-BCB", "MVA Trust", "Business Communication (Corporate Etiquette & Interview Readiness)"),
-                program("MVA-TTT", "MVA Trust", "Teaching Technology & Training Skills"),
-                program("MVA-CDC", "MVA Trust", "Child Development & Care"),
-                program("MVA-SAFM", "MVA Trust", "Sustainable Agriculture & Farm Management"),
-                program("NCPL-NIM", "NCPL", "NGO & Institutional Management"),
-                program("NCPL-ABRE", "NCPL", "Agri-Business/MSME & Rural Enterprise"),
-                program("NCPL-ATC", "NCPL", "Accounting/Taxation/Compliance"),
-                program("NCPL-CAHR", "NCPL", "Corporate Administration/HR"),
-                program("NCPL-ADAT", "NCPL", "Applied Digital Transformation, AI & Emerging Technology")
+                program("CRIT-ARED", "CR IT Solutions and Services", "Agriculture & Rural Enterprise Development", "Agricultural entrepreneurship, FPOs, market linkages and rural enterprise development."),
+                program("CRIT-BMES", "CR IT Solutions and Services", "Business Management & Entrepreneurial Studies", "Business development, market research, MSME operations and startup planning."),
+                program("CRIT-SIM", "CR IT Solutions and Services", "Social Sector & Institutional Management", "NGO management, development projects and institutional documentation."),
+                program("CRIT-FARP", "CR IT Solutions and Services", "Financial Accounting & Regulatory Practices", "Bookkeeping, taxation awareness, financial records and compliance."),
+                program("CRIT-BPPM", "CR IT Solutions and Services", "Business Operations & People Management", "Office administration, HR coordination and professional workplace skills."),
+                program("CRIT-DSAET", "CR IT Solutions and Services", "Digital Solutions, AI & Emerging Technologies", "Digital marketing, AI applications, website solutions and emerging technologies.")
         );
-        seedPrograms.forEach(p -> programs.findByCode(p.getCode()).orElseGet(() -> programs.save(p)));
+        java.util.Set<String> activeCodes = seedPrograms.stream().map(InternshipProgram::getCode).collect(java.util.stream.Collectors.toSet());
+        programs.findAll().forEach(existing -> {
+            if (!activeCodes.contains(existing.getCode()) && existing.isActive()) {
+                existing.setActive(false);
+                programs.save(existing);
+            }
+        });
+        seedPrograms.forEach(seed -> programs.findByCode(seed.getCode()).ifPresentOrElse(existing -> {
+            existing.setProvider(seed.getProvider());
+            existing.setTitle(seed.getTitle());
+            existing.setDescription(seed.getDescription());
+            existing.setActive(true);
+            programs.save(existing);
+        }, () -> programs.save(seed)));
 
         AcademicUniversity lnmu = universities.findByNameIgnoreCase("Lalit Narayan Mithila University")
                 .orElseGet(() -> universities.save(AcademicUniversity.builder().name("Lalit Narayan Mithila University").active(true).build()));
@@ -134,7 +142,7 @@ public class CatalogSeeder implements CommandLineRunner {
                 .orElseGet(() -> colleges.save(AcademicCollege.builder().name(name).universityName(lnmu.getName()).active(true).build())));
     }
 
-    private InternshipProgram program(String code, String provider, String title) {
-        return InternshipProgram.builder().code(code).provider(provider).title(title).description("Prospectus-aligned internship topic").active(true).createdAt(LocalDateTime.now()).build();
+    private InternshipProgram program(String code, String provider, String title, String description) {
+        return InternshipProgram.builder().code(code).provider(provider).title(title).description(description).active(true).createdAt(LocalDateTime.now()).build();
     }
 }

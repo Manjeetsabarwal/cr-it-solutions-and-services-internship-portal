@@ -47,8 +47,8 @@ public class CatalogService {
 
     public InternshipProgram addProgram(String provider, String title, String description, String code) {
         String safeProvider = provider == null || provider.isBlank() ? "MVA Trust" : provider.trim();
-        if (!safeProvider.equalsIgnoreCase("MVA Trust") && !safeProvider.equalsIgnoreCase("NCPL")) {
-            throw new IllegalArgumentException("Provider must be MVA Trust or NCPL");
+        if (!safeProvider.equalsIgnoreCase("MVA Trust") && !safeProvider.equalsIgnoreCase("NCPL") && !safeProvider.equalsIgnoreCase("CR IT Solutions and Services")) {
+            throw new IllegalArgumentException("Provider must be MVA Trust, NCPL or CR IT Solutions and Services");
         }
         String safeTitle = title == null ? "" : title.trim();
         if (safeTitle.isBlank()) throw new IllegalArgumentException("Topic title is required");
