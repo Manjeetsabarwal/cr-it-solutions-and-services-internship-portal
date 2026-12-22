@@ -83,7 +83,7 @@ function Sidebar({ isOpen, onClose }) {
                     </div>
                     <div>
                         <h1 className="text-sm font-bold text-white tracking-tight leading-none">
-                            NCPL + CR IT Solutions and Services
+                            CR IT Solutions and Services
                         </h1>
                         <p className="text-[9px] text-blue-500 mt-1 uppercase font-semibold tracking-wider">
                             Student Portal
