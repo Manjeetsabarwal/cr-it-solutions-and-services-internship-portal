@@ -46,7 +46,7 @@ function Login() {
             navigate("/dashboard");
         } catch (error) {
             console.error(error);
-            setErrorMsg("Invalid email or password. Please try again.");
+            setErrorMsg(error.response?.status === 502 ? "Backend service is unavailable. Check Dokploy backend logs and port 8080." : "Invalid email or password. Please try again.");
         } finally {
             setLoading(false);
         }
@@ -55,14 +55,7 @@ function Login() {
     return (
         <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-zinc-50/50">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="flex justify-center items-center gap-2">
-                    <img src="/crit-logo.png" alt="CR IT Solutions and Services" className="h-8 w-auto object-contain" />
-                    <img
-    src="/crit-logo.png"
-    alt="CR IT Solutions and Services"
-    className="h-10 w-auto max-w-[12rem] object-contain"
-/>
-                </div>
+                <div className="flex justify-center items-center">\r\n                    <img src="/crit-logo.png" alt="CR IT Solutions and Services" className="h-14 w-auto max-w-[20rem] object-contain" />\r\n                </div>
                 <h2 className="mt-6 text-center text-3xl font-extrabold text-zinc-900 tracking-tight">
                     Welcome back
                 </h2>

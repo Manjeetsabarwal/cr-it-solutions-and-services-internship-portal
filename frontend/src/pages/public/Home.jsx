@@ -13,12 +13,10 @@ function Home() {
             <section className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-6xl flex-col justify-center">
                 <div className="mb-10 flex flex-col items-center gap-5 text-center">
                     <div className="flex items-center justify-center gap-5 sm:gap-8">
-                        <img src="/crit-logo.png" alt="Manglam Vidya Aham Public Charitable Trust" className="h-14 w-auto max-w-[15rem] object-contain sm:h-20" />
-                        <span className="h-14 w-px bg-slate-200" aria-hidden="true" />
-                        <img src="/crit-logo.png" alt="CR IT Solutions and Services" className="h-14 w-auto max-w-[16rem] object-contain sm:h-20" />
+                        <img src="/crit-logo.png" alt="CR IT Solutions and Services" className="h-14 w-auto max-w-[20rem] object-contain sm:h-20" />
                     </div>
                     <div className="max-w-2xl">
-                        <p className="text-xs font-bold uppercase tracking-[0.24em] text-teal-700">NCPL · CR IT Solutions and Services internship programme</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.24em] text-teal-700">CR IT Solutions and Services internship programme</p>
                         <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">Your internship journey starts here.</h1>
                         <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">Choose the way you want to access the portal. The registration process is simple, secure and payment verified.</p>
                     </div>
