@@ -23,7 +23,9 @@ public class CorsConfig {
                 "https://internship.ncpl.net.in",
                 "https://www.internship.ncpl.net.in",
                 "https://*.ncpl.net.in",
-                "https://api.internship.ncpl.net.in"
+                "https://api.internship.ncpl.net.in",
+                "https://academy.critsolutionsandservices.in",
+                "https://www.academy.critsolutionsandservices.in"
         ));
 
         configuration.setAllowedMethods(List.of(
