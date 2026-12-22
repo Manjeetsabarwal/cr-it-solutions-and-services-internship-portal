@@ -83,7 +83,7 @@ public class PdfDocumentService {
                 heading.setAlignment(Element.ALIGN_CENTER);
                 document.add(heading);
                 document.add(new Paragraph("\n"));
-                document.add(new Paragraph("This document is digitally issued by the NCPL + MVA Trust Internship Program.", FontFactory.getFont(FontFactory.HELVETICA, 10)));
+                document.add(new Paragraph("This document is digitally issued by CR IT Solutions and Services Internship Program.", FontFactory.getFont(FontFactory.HELVETICA, 10)));
                 addConfiguredContent(document, configuredContent, defaultContent(false), variables(record, student));
                 document.add(new Paragraph("\nStudent: " + student.getFullName(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13)));
                 document.add(new Paragraph("Organisation: " + student.getProgram().getProvider(), FontFactory.getFont(FontFactory.HELVETICA, 11)));
@@ -139,7 +139,7 @@ public class PdfDocumentService {
         qr.setAlignment(Element.ALIGN_CENTER);
         qrCell.addElement(qr);
         qrBlock.addCell(qrCell);
-        PdfPCell caption = new PdfPCell(new Phrase("Scan to verify: " + settings.getPortalName(), FontFactory.getFont(FontFactory.HELVETICA, 8)));
+        PdfPCell caption = new PdfPCell(new Phrase("Scan to verify: CR IT Solutions and Services Internship Program", FontFactory.getFont(FontFactory.HELVETICA, 8)));
         caption.setBorder(Rectangle.NO_BORDER);
         caption.setHorizontalAlignment(Element.ALIGN_CENTER);
         qrBlock.addCell(caption);
@@ -197,7 +197,7 @@ public class PdfDocumentService {
         return digits.length() > 5 ? digits.substring(digits.length() - 5) : digits;
     }
     private String referenceNumber(StudentRegistration student, DocumentRecord record) { return "INT/" + topicCode(student) + "/" + registrationDigits(student) + "/" + record.getIssuedAt().format(DateTimeFormatter.ofPattern("yyMMdd")); }
-    private String letterNumber(StudentRegistration student, DocumentRecord record) { return registrationDigits(student) + "/" + record.getIssuedAt().format(DateTimeFormatter.ofPattern("yydd")) + "-" + topicCode(student) + "/INT-NCPL"; }
+    private String letterNumber(StudentRegistration student, DocumentRecord record) { return registrationDigits(student) + "/" + record.getIssuedAt().format(DateTimeFormatter.ofPattern("yydd")) + "-" + topicCode(student) + "/INT-CRIT"; }
 
     private String replaceVariables(String text, Map<String, String> variables) {
         String result = text;
