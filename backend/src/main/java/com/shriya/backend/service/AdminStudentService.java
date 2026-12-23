@@ -70,7 +70,7 @@ public class AdminStudentService {
         if (registrationRepository.findByUserId(user.getId()).isEmpty()) {
             throw new IllegalArgumentException("This student has no internship enrollment record");
         }
-        return documentService.generateAcceptanceForAdmin(user.getId());
+        return documentService.regenerateAcceptance(user.getId());
     }
 
     private StudentSummaryResponse summary(StudentProfile student) {
