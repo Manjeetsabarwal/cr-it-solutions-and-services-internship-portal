@@ -1,6 +1,8 @@
 package com.shriya.backend.controller;
 
 import com.shriya.backend.dto.StudentSummaryResponse;
+import com.shriya.backend.dto.StudentPasswordResetRequest;
+import com.shriya.backend.dto.DocumentResponse;
 import com.shriya.backend.service.AdminStudentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +32,17 @@ public class AdminStudentController {
 
         return adminStudentService.getStudent(id);
 
+    }
+
+    @PostMapping("/{id}/password")
+    public java.util.Map<String, String> resetPassword(@PathVariable Long id, @RequestBody StudentPasswordResetRequest request) {
+        adminStudentService.resetPassword(id, request.getNewPassword());
+        return java.util.Map.of("message", "Student password updated successfully");
+    }
+
+    @PostMapping("/{id}/acceptance-letter")
+    public DocumentResponse acceptanceLetter(@PathVariable Long id) {
+        return adminStudentService.generateAcceptanceLetter(id);
     }
 
 }

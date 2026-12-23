@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "../../layouts/AdminLayout";
-import { getStudents } from "../../services/studentAdminService";
+import { generateStudentAcceptanceLetter, getStudents } from "../../services/studentAdminService";
+import { API_BASE_URL } from "../../services/api";
 import { useNavigate } from "react-router-dom";
-import { Users, Search, GraduationCap, ArrowUpRight, ClipboardList } from "lucide-react";
+import { Users, Search, GraduationCap, ArrowUpRight, ClipboardList, ChevronLeft, ChevronRight, FileCheck2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 function ManageStudents() {
+    const PAGE_SIZE = 25;
     const navigate = useNavigate();
     const [students, setStudents] = useState([]);
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(0);
+    const [generatingFor, setGeneratingFor] = useState(null);
 
     useEffect(() => {
         loadStudents();
@@ -26,11 +31,29 @@ function ManageStudents() {
         }
     }
 
+    async function generateAcceptanceLetter(student) {
+        try {
+            setGeneratingFor(student.id);
+            const response = await generateStudentAcceptanceLetter(student.id);
+            if (response.data?.downloadUrl) {
+                window.open(`${API_BASE_URL}${response.data.downloadUrl.replace(/^\/api/, "")}`, "_blank", "noopener,noreferrer");
+            }
+            toast.success("Acceptance letter generated.");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Could not generate acceptance letter for this student.");
+        } finally {
+            setGeneratingFor(null);
+        }
+    }
+
     const filteredStudents = students.filter(student =>
-        student.fullName.toLowerCase().includes(search.toLowerCase()) ||
+        (student.fullName || "").toLowerCase().includes(search.toLowerCase()) ||
         (student.college && student.college.toLowerCase().includes(search.toLowerCase())) ||
         (student.degree && student.degree.toLowerCase().includes(search.toLowerCase()))
     );
+    const pageCount = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
+    const activePage = Math.min(page, pageCount - 1);
+    const visibleStudents = filteredStudents.slice(activePage * PAGE_SIZE, (activePage + 1) * PAGE_SIZE);
 
     return (
         <AdminLayout>
@@ -56,7 +79,10 @@ function ManageStudents() {
                             placeholder="Search by name, university, major..."
                             className="block w-full pl-9 pr-3 py-1.5 border border-slate-200 bg-slate-50/50 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-all font-medium"
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            onChange={(e) => {
+                                setSearch(e.target.value);
+                                setPage(0);
+                            }}
                         />
                     </div>
                 </div>
@@ -79,6 +105,13 @@ function ManageStudents() {
                     </div>
                 ) : (
                     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 text-xs text-slate-500">
+                            <span className="font-semibold">Showing {activePage * PAGE_SIZE + 1}–{Math.min((activePage + 1) * PAGE_SIZE, filteredStudents.length)} of {filteredStudents.length} students</span>
+                            <div className="flex items-center gap-1">
+                                <button onClick={() => setPage(current => Math.max(0, current - 1))} disabled={activePage === 0} className="rounded-md p-1.5 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Newer students"><ChevronLeft size={15} /></button>
+                                <button onClick={() => setPage(current => Math.min(pageCount - 1, current + 1))} disabled={activePage >= pageCount - 1} className="rounded-md p-1.5 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Older students"><ChevronRight size={15} /></button>
+                            </div>
+                        </div>
                         <div className="overflow-x-auto max-h-[450px]">
                             <table className="min-w-full divide-y divide-slate-200 text-left">
                                 <thead className="bg-slate-50 sticky top-0 z-10 border-b border-slate-200">
@@ -87,16 +120,16 @@ function ManageStudents() {
                                         <th className="px-4 py-2 font-semibold">College / University</th>
                                         <th className="px-4 py-2 font-semibold">Degree & Major</th>
                                         <th className="px-4 py-2 text-center font-semibold">Applications</th>
-                                        <th className="px-4 py-2 text-right font-semibold">Inspect profile</th>
+                                        <th className="px-4 py-2 text-right font-semibold">Admin actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 text-sm">
-                                    {filteredStudents.map((student) => (
+                                    {visibleStudents.map((student) => (
                                         <tr key={student.id} className="hover:bg-slate-50/50 transition-colors group">
                                             <td className="px-4 py-2.5 font-bold text-slate-900 pr-2">
                                                 <div className="flex items-center gap-2">
                                                     <div className="h-7 w-7 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-semibold uppercase shadow-sm">
-                                                        {student.fullName.substring(0, 2)}
+                                                        {(student.fullName || "CN").substring(0, 2)}
                                                     </div>
                                                     <span>{student.fullName}</span>
                                                 </div>
@@ -117,13 +150,23 @@ function ManageStudents() {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-2.5 text-right">
-                                                <button
-                                                    onClick={() => navigate(`/admin/students/${student.id}`)}
-                                                    className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
-                                                >
-                                                    <span>Inspect profile</span>
-                                                    <ArrowUpRight size={12} />
-                                                </button>
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <button
+                                                        onClick={() => generateAcceptanceLetter(student)}
+                                                        disabled={generatingFor === student.id}
+                                                        className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-2.5 py-1.5 text-[10px] font-bold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        <FileCheck2 size={12} />
+                                                        <span>{generatingFor === student.id ? "Generating..." : "Acceptance letter"}</span>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => navigate(`/admin/students/${student.id}`)}
+                                                        className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
+                                                    >
+                                                        <span>Inspect</span>
+                                                        <ArrowUpRight size={12} />
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}

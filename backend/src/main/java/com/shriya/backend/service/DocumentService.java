@@ -40,7 +40,17 @@ public class DocumentService {
 
     @Transactional
     public DocumentResponse generateAcceptance(Long userId) {
-        StudentRegistration registration = validRegistration(userId);
+        return generateAcceptanceForRegistration(validRegistration(userId));
+    }
+
+    @Transactional
+    public DocumentResponse generateAcceptanceForAdmin(Long userId) {
+        StudentRegistration registration = registrationRepository.findByUserId(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Enrollment not found"));
+        return generateAcceptanceForRegistration(registration);
+    }
+
+    private DocumentResponse generateAcceptanceForRegistration(StudentRegistration registration) {
         DocumentRecord record = documentRepository.findByRegistrationIdAndType(registration.getId(), DocumentType.ACCEPTANCE_LETTER)
                 .orElseGet(() -> documentRepository.save(newRecord(registration, DocumentType.ACCEPTANCE_LETTER)));
         if (record.getStatus() != DocumentStatus.COMPLETED || record.getFilePath() == null) {
