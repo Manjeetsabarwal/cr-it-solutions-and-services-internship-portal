@@ -56,7 +56,7 @@ public class DocumentService {
         if (record.getStatus() != DocumentStatus.COMPLETED || record.getFilePath() == null) {
             try {
                 record.setStatus(DocumentStatus.PROCESSING);
-                documentRepository.save(record);
+                documentRepository.saveAndFlush(record);
                 record.setFilePath(pdfService.create(record));
                 record.setStatus(DocumentStatus.COMPLETED);
                 record.setUpdatedAt(LocalDateTime.now());
@@ -81,11 +81,11 @@ public class DocumentService {
             record.setStatus(DocumentStatus.PROCESSING);
             record.setErrorMessage(null);
             record.setUpdatedAt(LocalDateTime.now());
-            documentRepository.save(record);
+            documentRepository.saveAndFlush(record);
             record.setFilePath(pdfService.create(record));
             record.setStatus(DocumentStatus.COMPLETED);
             record.setUpdatedAt(LocalDateTime.now());
-            documentRepository.save(record);
+            documentRepository.saveAndFlush(record);
             return build(record);
         } catch (Exception ex) {
             record.setStatus(DocumentStatus.FAILED);
