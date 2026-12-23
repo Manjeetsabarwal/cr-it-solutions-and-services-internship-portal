@@ -95,8 +95,8 @@ studentProfileRepository.save(profile);
                     : findUserByPhone(identifier));
     if (user == null) throw new RuntimeException("Invalid email/phone or password");
 
-    registrationRepository.findByUserId(user.getId()).ifPresent(registration -> {
-        if (registration.getStatus() == RegistrationStatus.EXPIRED) {
+    registrationRepository.findByUserId(user.getId()).ifPresent(userRegistration -> {
+        if (userRegistration.getStatus() == RegistrationStatus.EXPIRED) {
             throw new RuntimeException("This internship account expired after the 3-month verification window");
         }
     });
