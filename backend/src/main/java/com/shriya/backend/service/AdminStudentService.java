@@ -6,6 +6,7 @@ import com.shriya.backend.entity.StudentProfile;
 import com.shriya.backend.entity.StudentRegistration;
 import com.shriya.backend.entity.User;
 import com.shriya.backend.enums.PaymentStatus;
+import com.shriya.backend.enums.RegistrationStatus;
 import com.shriya.backend.enums.Role;
 import com.shriya.backend.repository.ApplicationRepository;
 import com.shriya.backend.repository.StudentProfileRepository;
@@ -36,6 +37,7 @@ public class AdminStudentService {
     @Transactional(readOnly = true)
     public List<StudentSummaryResponse> getAllStudents() {
         return studentRepository.findAll().stream()
+                .filter(this::hasPaidEnrollment)
                 .map(this::summary)
                 .sorted(Comparator.comparing(StudentSummaryResponse::getCreatedAt,
                         Comparator.nullsLast(Comparator.reverseOrder())))
@@ -44,8 +46,10 @@ public class AdminStudentService {
 
     @Transactional(readOnly = true)
     public StudentSummaryResponse getStudent(Long id) {
-        return summary(studentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found")));
+        StudentProfile student = studentRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Student not found"));
+        requirePaidEnrollment(student);
+        return summary(student);
     }
 
     @Transactional
@@ -55,6 +59,7 @@ public class AdminStudentService {
         }
         StudentProfile student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new IllegalArgumentException("Student not found"));
+        requirePaidEnrollment(student);
         User user = student.getUser();
         if (user == null) throw new IllegalArgumentException("Student account is not linked");
         String encoded = passwordEncoder.encode(newPassword);
@@ -72,9 +77,14 @@ public class AdminStudentService {
                 .orElseThrow(() -> new IllegalArgumentException("Student not found"));
         User user = student.getUser();
         if (user == null) throw new IllegalArgumentException("Student account is not linked");
-        if (registrationRepository.findByUserId(user.getId()).isEmpty()) {
+        StudentRegistration registration = registrationRepository.findByUserId(user.getId()).orElse(null);
+        if (registration == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "This student has no internship enrollment record, so an acceptance letter cannot be generated yet");
+        }
+        if (!isPaidActive(registration)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Payment is not completed; an acceptance letter cannot be generated yet");
         }
         return documentService.generateAcceptanceForAdmin(user.getId());
     }
@@ -86,6 +96,7 @@ public class AdminStudentService {
         int registrationNumbersIssued = 0;
 
         for (StudentRegistration registration : registrationRepository.findAll()) {
+            if (!isPaidActive(registration)) continue;
             User user = registration.getUser();
             if (user == null && registration.getEmail() != null) {
                 user = userRepository.findAllByEmailIgnoreCase(registration.getEmail().trim()).stream()
@@ -98,7 +109,7 @@ public class AdminStudentService {
             }
 
             boolean registrationChanged = false;
-            if (registration.getPaymentStatus() == PaymentStatus.PAID
+            if (isPaidActive(registration)
                     && registration.getId() != null
                     && (registration.getRegistrationNumber() == null || registration.getRegistrationNumber().isBlank())) {
                 registration.setRegistrationNumber(String.format("%05d", 11110 + registration.getId()));
@@ -149,5 +160,23 @@ public class AdminStudentService {
                         ? registration.getRegistrationNumber() : student.getRegistrationNumber())
                 .createdAt(user == null ? null : user.getCreatedAt())
                 .build();
+    }
+
+    private boolean hasPaidEnrollment(StudentProfile student) {
+        User user = student.getUser();
+        if (user == null) return true;
+        return registrationRepository.findByUserId(user.getId()).map(this::isPaidActive).orElse(true);
+    }
+
+    private void requirePaidEnrollment(StudentProfile student) {
+        if (!hasPaidEnrollment(student)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Payment is not completed; this student is not registered yet");
+        }
+    }
+
+    private boolean isPaidActive(StudentRegistration registration) {
+        return registration.getPaymentStatus() == PaymentStatus.PAID
+                && registration.getStatus() == RegistrationStatus.ACTIVE;
     }
 }
