@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.shriya.backend.entity.StudentProfile;
 import com.shriya.backend.entity.StudentRegistration;
 import com.shriya.backend.repository.StudentProfileRepository;
@@ -94,7 +96,7 @@ studentProfileRepository.save(profile);
                 ? findRegistrationByEmail(identifier)
                 : findRegistrationByPhone(identifier);
         if (registration.isPresent() && registration.get().getStatus() == RegistrationStatus.EXPIRED) {
-            throw new RuntimeException("This internship account expired after the 3-month verification window");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This internship account expired after the 3-month verification window");
         }
 
         User user = registration.flatMap(this::linkedStudentUser)
@@ -111,7 +113,7 @@ studentProfileRepository.save(profile);
         }
 
         if (registration.isPresent() && user != null && user.getRole() != Role.STUDENT) {
-            throw new RuntimeException("This registration email belongs to a non-student account");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This registration email belongs to a non-student account");
         }
 
         String registrationPassword = registration.map(StudentRegistration::getPasswordHash).orElse(null);
@@ -120,13 +122,13 @@ studentProfileRepository.save(profile);
         boolean registrationPasswordMatches = registrationPassword != null
                 && passwordEncoder.matches(password, registrationPassword);
         if (!userPasswordMatches && !registrationPasswordMatches) {
-            throw new RuntimeException("Invalid email or password");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
         if (user == null) {
-            StudentRegistration item = registration.orElseThrow(() -> new RuntimeException("Invalid email/phone or password"));
+            StudentRegistration item = registration.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email/phone or password"));
             if (!isPaidActive(item)) {
-                throw new RuntimeException("This student account is not active yet");
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This student account is not active yet");
             }
             user = userRepository.save(User.builder()
                     .fullName(item.getFullName())
@@ -200,7 +202,8 @@ studentProfileRepository.save(profile);
     }
 
     private boolean isPaidActive(StudentRegistration registration) {
-        return registration.getPaymentStatus() == PaymentStatus.PAID
+        return registration != null
+                && registration.getPaymentStatus() == PaymentStatus.PAID
                 && registration.getStatus() == RegistrationStatus.ACTIVE;
     }
 

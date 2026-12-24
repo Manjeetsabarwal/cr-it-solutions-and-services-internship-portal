@@ -15,7 +15,7 @@ function VerifyDocument() {
                 const status = errorResponse.response?.status;
                 setError(status >= 500 || !errorResponse.response
                     ? "The verification service is temporarily unavailable. Please try again in a moment."
-                    : errorResponse.response?.data?.message || "Verification record not found");
+                    : errorResponse.response?.data?.message || errorResponse.response?.data?.detail || "Verification record not found");
             });
     }, [documentId]);
 
