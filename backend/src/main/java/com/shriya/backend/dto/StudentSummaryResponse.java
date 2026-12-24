@@ -30,6 +30,8 @@ public class StudentSummaryResponse {
 
     private String registrationNumber;
 
+    private Long registrationId;
+
     private long applicationCount;
     private LocalDateTime createdAt;
 

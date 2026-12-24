@@ -12,9 +12,11 @@ import com.shriya.backend.repository.StudentProfileRepository;
 import com.shriya.backend.repository.StudentRegistrationRepository;
 import com.shriya.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Comparator;
 import java.util.List;
@@ -71,7 +73,8 @@ public class AdminStudentService {
         User user = student.getUser();
         if (user == null) throw new IllegalArgumentException("Student account is not linked");
         if (registrationRepository.findByUserId(user.getId()).isEmpty()) {
-            throw new IllegalArgumentException("This student has no internship enrollment record");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "This student has no internship enrollment record, so an acceptance letter cannot be generated yet");
         }
         return documentService.generateAcceptanceForAdmin(user.getId());
     }
@@ -131,6 +134,7 @@ public class AdminStudentService {
         StudentRegistration registration = user == null ? null : registrationRepository.findByUserId(user.getId()).orElse(null);
         return StudentSummaryResponse.builder()
                 .id(student.getId())
+                .registrationId(registration == null ? null : registration.getId())
                 .fullName(student.getFullName())
                 .email(user == null ? null : user.getEmail())
                 .phone(student.getPhone())

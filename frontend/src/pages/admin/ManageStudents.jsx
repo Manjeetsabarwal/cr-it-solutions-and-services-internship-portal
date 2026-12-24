@@ -42,6 +42,10 @@ function ManageStudents() {
     }
 
     async function generateAcceptanceLetter(student) {
+        if (!student.registrationId) {
+            toast.error("This student has no internship enrollment record yet.");
+            return;
+        }
         const downloadWindow = window.open("about:blank", "_blank");
         try {
             setGeneratingFor(student.id);
@@ -210,11 +214,12 @@ function ManageStudents() {
                                                 <div className="flex items-center justify-end gap-2">
                                                     <button
                                                         onClick={() => generateAcceptanceLetter(student)}
-                                                        disabled={generatingFor === student.id}
+                                                        disabled={generatingFor === student.id || !student.registrationId}
                                                         className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-2.5 py-1.5 text-[10px] font-bold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                                        title={student.registrationId ? "Generate acceptance letter for this student" : "This student has no internship enrollment"}
                                                     >
                                                         <FileCheck2 size={12} />
-                                                        <span>{generatingFor === student.id ? "Generating..." : "Acceptance letter"}</span>
+                                                        <span>{generatingFor === student.id ? "Generating..." : student.registrationId ? "Acceptance letter" : "Enrollment required"}</span>
                                                     </button>
                                                     <button
                                                         onClick={() => navigate(`/admin/students/${student.id}`)}
