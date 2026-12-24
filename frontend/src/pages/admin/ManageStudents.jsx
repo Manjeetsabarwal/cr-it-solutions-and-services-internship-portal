@@ -3,7 +3,7 @@ import AdminLayout from "../../layouts/AdminLayout";
 import { generateStudentAcceptanceLetter, getStudents } from "../../services/studentAdminService";
 import { API_BASE_URL } from "../../services/api";
 import { useNavigate } from "react-router-dom";
-import { Users, Search, GraduationCap, ArrowUpRight, ClipboardList, ChevronLeft, ChevronRight, FileCheck2 } from "lucide-react";
+import { Users, Search, GraduationCap, ArrowUpRight, ClipboardList, ChevronLeft, ChevronRight, FileCheck2, AlertTriangle } from "lucide-react";
 import toast from "react-hot-toast";
 
 function ManageStudents() {
@@ -14,6 +14,7 @@ function ManageStudents() {
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(0);
     const [generatingFor, setGeneratingFor] = useState(null);
+    const [loadError, setLoadError] = useState(null);
 
     useEffect(() => {
         loadStudents();
@@ -24,8 +25,16 @@ function ManageStudents() {
             setLoading(true);
             const response = await getStudents();
             setStudents(response.data);
+            setLoadError(null);
         } catch (error) {
             console.error("Failed to load students list", error);
+            const status = error.response?.status;
+            setLoadError({
+                auth: status === 401 || status === 403,
+                message: status === 401 || status === 403
+                    ? "Your admin session is no longer valid. Sign in again to load the student directory."
+                    : "The student directory could not be loaded. Existing student records have not been deleted."
+            });
         } finally {
             setLoading(false);
         }
@@ -44,6 +53,11 @@ function ManageStudents() {
         } finally {
             setGeneratingFor(null);
         }
+    }
+
+    function signInAgain() {
+        localStorage.clear();
+        navigate("/admin/login");
     }
 
     const filteredStudents = students.filter(student =>
@@ -92,6 +106,24 @@ function ManageStudents() {
                     <div className="space-y-2.5">
                         <div className="h-14 bg-slate-50 animate-pulse rounded-lg"></div>
                         <div className="h-14 bg-slate-50 animate-pulse rounded-lg"></div>
+                    </div>
+                ) : loadError ? (
+                    <div className="py-12 text-center border border-dashed border-amber-200 bg-amber-50/40 rounded-xl shadow-sm">
+                        <div className="text-amber-500 mb-2.5 flex justify-center">
+                            <AlertTriangle size={36} />
+                        </div>
+                        <h3 className="text-sm font-bold text-slate-900">Student directory unavailable</h3>
+                        <p className="text-xs text-slate-500 mt-1 mx-auto max-w-md">{loadError.message}</p>
+                        <div className="mt-4 flex justify-center gap-2">
+                            <button onClick={loadStudents} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                Try again
+                            </button>
+                            {loadError.auth && (
+                                <button onClick={signInAgain} className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800">
+                                    Sign in again
+                                </button>
+                            )}
+                        </div>
                     </div>
                 ) : filteredStudents.length === 0 ? (
                     <div className="py-12 text-center border border-dashed border-slate-200 bg-white rounded-xl shadow-sm">
