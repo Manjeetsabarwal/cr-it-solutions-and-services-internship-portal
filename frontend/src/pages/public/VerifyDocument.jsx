@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, ShieldAlert } from "lucide-react";
 import { useParams } from "react-router-dom";
-import api, { API_BASE_URL } from "../../services/api";
+import api from "../../services/api";
 
 function VerifyDocument() {
     const { documentId } = useParams();
@@ -18,10 +18,6 @@ function VerifyDocument() {
                     : errorResponse.response?.data?.message || errorResponse.response?.data?.detail || "Verification record not found");
             });
     }, [documentId]);
-
-    const pdf = doc?.downloadUrl
-        ? `${API_BASE_URL}${doc.downloadUrl.replace(/^\/api/, "")}`
-        : null;
 
     return (
         <div className="min-h-screen bg-slate-50 px-4 py-10">
@@ -55,15 +51,6 @@ function VerifyDocument() {
                                     </div>
                                 ))}
                             </div>
-                            {pdf ? (
-                                <div className="mt-6 overflow-hidden rounded-xl border border-slate-200">
-                                    <iframe title="Document preview" src={pdf} className="h-[650px] w-full" />
-                                </div>
-                            ) : (
-                                <div className="mt-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-                                    This record is outside its three-month public verification window.
-                                </div>
-                            )}
                         </div>
                     </>
                 )}
