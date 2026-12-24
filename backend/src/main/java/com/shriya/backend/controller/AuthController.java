@@ -23,7 +23,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-public AuthResponse login(@RequestBody LoginRequest request) {
+public AuthResponse login(@Valid @RequestBody LoginRequest request) {
     System.out.println("LOGIN API HIT");
     return authService.login(request);
 }

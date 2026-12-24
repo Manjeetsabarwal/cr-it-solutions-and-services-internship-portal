@@ -2,7 +2,8 @@ name: cr-it-solutions-and-services-internship-portal
 
 services:
   db:
-    image: postgres:16-alpine
+    build:
+      context: ./database
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-crit_internship_portal}
       POSTGRES_USER: ${POSTGRES_USER:-crit_portal}
