@@ -173,9 +173,7 @@ studentProfileRepository.save(profile);
     private Optional<StudentRegistration> findRegistrationByPhone(String phone) {
         String normalized = normalizePhone(phone);
         if (normalized.length() < 7) return Optional.empty();
-        return selectRegistration(registrationRepository.findAll().stream()
-                .filter(item -> normalized.equals(normalizePhone(item.getPhone())))
-                .toList());
+        return selectRegistration(registrationRepository.findAllByNormalizedPhone(normalized));
     }
 
     private Optional<StudentRegistration> selectRegistration(List<StudentRegistration> registrations) {
@@ -230,9 +228,8 @@ studentProfileRepository.save(profile);
     private User findUserByPhone(String phone) {
         String normalized = normalizePhone(phone);
         if (normalized.length() < 7) return null;
-        return userRepository.findAll().stream()
-                .filter(item -> item.getRole() == Role.STUDENT && item.getStudentProfile() != null
-                        && normalized.equals(normalizePhone(item.getStudentProfile().getPhone())))
+        return userRepository.findAllStudentUsersByNormalizedPhone(normalized).stream()
+                .filter(item -> item.getRole() == Role.STUDENT)
                 .findFirst().orElse(null);
     }
 
@@ -242,6 +239,7 @@ studentProfileRepository.save(profile);
         return digits.length() > 10 ? digits.substring(digits.length() - 10) : digits;
     }
 
+    @Transactional
     public String resetStudentPassword(StudentPasswordResetRequest request) {
         String email = normalize(request.getEmail());
         String phone = normalize(request.getPhone());
@@ -255,7 +253,7 @@ studentProfileRepository.save(profile);
         if (phone.isBlank() && email.isBlank()) throw new IllegalArgumentException("Enter your email or phone number");
         if (phone.isBlank() && !hasRoll) throw new IllegalArgumentException("Enter phone number or a college/university roll number");
 
-        StudentRegistration registration = registrationRepository.findAll().stream()
+        StudentRegistration registration = registrationRepository.findRecoveryCandidates(email, phone, roll, universityRoll).stream()
                 .filter(r -> matchesResetIdentity(r, email, phone, roll, universityRoll))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("The provided details do not match any student account"));
@@ -273,7 +271,7 @@ studentProfileRepository.save(profile);
 
     private boolean matchesResetIdentity(StudentRegistration registration, String email, String phone, String roll, String universityRoll) {
         boolean emailMatches = !email.isBlank() && email.equals(normalize(registration.getEmail()));
-        boolean phoneMatches = !phone.isBlank() && phone.equals(normalize(registration.getPhone()));
+        boolean phoneMatches = !phone.isBlank() && phone.equals(normalizePhone(registration.getPhone()));
         boolean rollMatches = !roll.isBlank() && roll.equals(normalize(registration.getRollNumber()));
         boolean universityRollMatches = !universityRoll.isBlank() && universityRoll.equals(normalize(registration.getUniversityRollNumber()));
         boolean primaryMatches = emailMatches || phoneMatches;
