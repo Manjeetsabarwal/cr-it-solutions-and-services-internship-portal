@@ -55,7 +55,10 @@ public class DocumentService {
     private DocumentResponse generateAcceptanceForRegistration(StudentRegistration registration) {
         DocumentRecord record = documentRepository.findByRegistrationIdAndType(registration.getId(), DocumentType.ACCEPTANCE_LETTER)
                 .orElseGet(() -> documentRepository.save(newRecord(registration, DocumentType.ACCEPTANCE_LETTER)));
-        if (record.getStatus() != DocumentStatus.COMPLETED || record.getFilePath() == null) {
+        boolean metadataChanged = ensureDocumentDates(record, registration, false);
+        boolean needsFile = record.getStatus() != DocumentStatus.COMPLETED || !hasUsableFile(record);
+        if (metadataChanged && !needsFile) documentRepository.save(record);
+        if (needsFile) {
             try {
                 record.setStatus(DocumentStatus.PROCESSING);
                 documentRepository.saveAndFlush(record);
@@ -88,7 +91,7 @@ public class DocumentService {
         DocumentRecord record = documentRepository.findByRegistrationIdAndType(registration.getId(), DocumentType.ACCEPTANCE_LETTER)
                 .orElseGet(() -> documentRepository.save(newRecord(registration, DocumentType.ACCEPTANCE_LETTER)));
         try {
-            if (refreshVerificationWindow) record.setExpiresAt(LocalDate.now().plusMonths(3));
+            ensureDocumentDates(record, registration, refreshVerificationWindow);
             if (record.getFilePath() != null) Files.deleteIfExists(Paths.get(record.getFilePath()));
             record.setStatus(DocumentStatus.PROCESSING);
             record.setErrorMessage(null);
@@ -184,10 +187,44 @@ public class DocumentService {
         StudentRegistration r = record.getRegistration();
         boolean available = record.getStatus() == DocumentStatus.COMPLETED && record.getExpiresAt() != null && !record.getExpiresAt().isBefore(LocalDate.now());
         String base = "/api/documents";
+        String organisation = r.getProgram() == null || r.getProgram().getProvider() == null || r.getProgram().getProvider().isBlank()
+                ? "CR IT Solutions and Services" : r.getProgram().getProvider();
+        String topic = r.getProgram() == null || r.getProgram().getTitle() == null || r.getProgram().getTitle().isBlank()
+                ? (r.getAcademicCourse() == null || r.getAcademicCourse().isBlank() ? "Internship Programme" : r.getAcademicCourse())
+                : r.getProgram().getTitle();
         return DocumentResponse.builder().documentId(record.getDocumentId()).type(record.getType().name()).status(record.getStatus().name()).studentName(r.getFullName())
-                .registrationNumber(r.getRegistrationNumber()).organisation(r.getProgram() == null ? null : r.getProgram().getProvider()).topic(r.getProgram() == null ? null : r.getProgram().getTitle()).issuedAt(record.getIssuedAt()).expiresAt(record.getExpiresAt())
+                .registrationNumber(r.getRegistrationNumber()).organisation(organisation).topic(topic).issuedAt(record.getIssuedAt()).expiresAt(record.getExpiresAt())
                 .verificationUrl("/verify/" + record.getDocumentId()).downloadUrl(available ? base + "/download/" + record.getDocumentId() : null).build();
     }
 
     private DocumentBatchResponse batchResponse(DocumentBatch b) { return DocumentBatchResponse.builder().batchId(b.getId()).status(b.getStatus()).total(b.getTotal()).processed(b.getProcessed()).succeeded(b.getSucceeded()).failed(b.getFailed()).build(); }
+
+    private boolean ensureDocumentDates(DocumentRecord record, StudentRegistration registration, boolean refreshVerificationWindow) {
+        boolean changed = false;
+        if (record.getIssuedAt() == null) {
+            record.setIssuedAt(LocalDate.now());
+            changed = true;
+        }
+        if (refreshVerificationWindow) {
+            LocalDate freshExpiry = LocalDate.now().plusMonths(3);
+            if (!freshExpiry.equals(record.getExpiresAt())) {
+                record.setExpiresAt(freshExpiry);
+                changed = true;
+            }
+        } else if (record.getExpiresAt() == null) {
+            record.setExpiresAt(registration.getExpiresAt() == null ? LocalDate.now().plusMonths(3) : registration.getExpiresAt());
+            changed = true;
+        }
+        return changed;
+    }
+
+    private boolean hasUsableFile(DocumentRecord record) {
+        if (record.getFilePath() == null || record.getFilePath().isBlank()) return false;
+        try {
+            Path path = Paths.get(record.getFilePath());
+            return Files.isRegularFile(path) && Files.size(path) > 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
 }

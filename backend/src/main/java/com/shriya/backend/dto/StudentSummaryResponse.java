@@ -28,6 +28,8 @@ public class StudentSummaryResponse {
 
     private String resumeUrl;
 
+    private String registrationNumber;
+
     private long applicationCount;
     private LocalDateTime createdAt;
 
