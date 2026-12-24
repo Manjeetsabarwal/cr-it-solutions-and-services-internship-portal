@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin/students")
@@ -43,6 +44,11 @@ public class AdminStudentController {
     @PostMapping("/{id}/acceptance-letter")
     public DocumentResponse acceptanceLetter(@PathVariable Long id) {
         return adminStudentService.generateAcceptanceLetter(id);
+    }
+
+    @PostMapping("/reconcile")
+    public Map<String, Object> reconcileStudents() {
+        return adminStudentService.reconcileStudentRecords();
     }
 
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "../../layouts/AdminLayout";
-import { generateStudentAcceptanceLetter, getStudents } from "../../services/studentAdminService";
-import { API_BASE_URL } from "../../services/api";
+import { generateStudentAcceptanceLetter, getStudents, reconcileStudentRecords } from "../../services/studentAdminService";
+import { resolveApiUrl } from "../../services/api";
 import { useNavigate } from "react-router-dom";
 import { Users, Search, GraduationCap, ArrowUpRight, ClipboardList, ChevronLeft, ChevronRight, FileCheck2, AlertTriangle } from "lucide-react";
 import toast from "react-hot-toast";
@@ -12,6 +12,7 @@ function ManageStudents() {
     const [students, setStudents] = useState([]);
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
+    const [repairing, setRepairing] = useState(false);
     const [page, setPage] = useState(0);
     const [generatingFor, setGeneratingFor] = useState(null);
     const [loadError, setLoadError] = useState(null);
@@ -41,14 +42,17 @@ function ManageStudents() {
     }
 
     async function generateAcceptanceLetter(student) {
+        const downloadWindow = window.open("about:blank", "_blank");
         try {
             setGeneratingFor(student.id);
             const response = await generateStudentAcceptanceLetter(student.id);
-            if (response.data?.downloadUrl) {
-                window.open(`${API_BASE_URL}${response.data.downloadUrl.replace(/^\/api/, "")}`, "_blank", "noopener,noreferrer");
-            }
+            const downloadUrl = resolveApiUrl(response.data?.downloadUrl);
+            if (!downloadUrl) throw new Error("The acceptance letter was generated without a download URL.");
+            if (downloadWindow) downloadWindow.location.replace(downloadUrl);
+            else window.location.assign(downloadUrl);
             toast.success("Acceptance letter generated.");
         } catch (error) {
+            if (downloadWindow) downloadWindow.close();
             toast.error(error.response?.data?.message || "Could not generate acceptance letter for this student.");
         } finally {
             setGeneratingFor(null);
@@ -58,6 +62,20 @@ function ManageStudents() {
     function signInAgain() {
         localStorage.clear();
         navigate("/admin/login");
+    }
+
+    async function repairRecords() {
+        try {
+            setRepairing(true);
+            const response = await reconcileStudentRecords();
+            const data = response.data || {};
+            toast.success(`${data.linked || 0} linked, ${data.profilesUpdated || 0} profiles updated, ${data.registrationNumbersIssued || 0} registration numbers issued`);
+            await loadStudents();
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Could not repair student records");
+        } finally {
+            setRepairing(false);
+        }
     }
 
     const filteredStudents = students.filter(student =>
@@ -73,7 +91,7 @@ function ManageStudents() {
         <AdminLayout>
             <div className="space-y-4">
                 {/* Header Title */}
-                <div>
+                    <div>
                     <h1 className="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                         <Users size={18} className="text-slate-700" />
                         <span>Manage Students</span>
@@ -99,6 +117,13 @@ function ManageStudents() {
                             }}
                         />
                     </div>
+                    <button
+                        onClick={repairRecords}
+                        disabled={repairing}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+                    >
+                        {repairing ? "Repairing records..." : "Repair & issue IDs"}
+                    </button>
                 </div>
 
                 {/* Data Directory Table */}

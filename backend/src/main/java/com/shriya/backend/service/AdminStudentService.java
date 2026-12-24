@@ -5,6 +5,8 @@ import com.shriya.backend.dto.StudentSummaryResponse;
 import com.shriya.backend.entity.StudentProfile;
 import com.shriya.backend.entity.StudentRegistration;
 import com.shriya.backend.entity.User;
+import com.shriya.backend.enums.PaymentStatus;
+import com.shriya.backend.enums.Role;
 import com.shriya.backend.repository.ApplicationRepository;
 import com.shriya.backend.repository.StudentProfileRepository;
 import com.shriya.backend.repository.StudentRegistrationRepository;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -70,11 +73,62 @@ public class AdminStudentService {
         if (registrationRepository.findByUserId(user.getId()).isEmpty()) {
             throw new IllegalArgumentException("This student has no internship enrollment record");
         }
-        return documentService.regenerateAcceptance(user.getId());
+        return documentService.generateAcceptanceForAdmin(user.getId());
+    }
+
+    @Transactional
+    public Map<String, Object> reconcileStudentRecords() {
+        int linked = 0;
+        int profilesUpdated = 0;
+        int registrationNumbersIssued = 0;
+
+        for (StudentRegistration registration : registrationRepository.findAll()) {
+            User user = registration.getUser();
+            if (user == null && registration.getEmail() != null) {
+                user = userRepository.findAllByEmailIgnoreCase(registration.getEmail().trim()).stream()
+                        .filter(candidate -> candidate.getRole() == Role.STUDENT)
+                        .findFirst().orElse(null);
+                if (user != null) {
+                    registration.setUser(user);
+                    linked++;
+                }
+            }
+
+            boolean registrationChanged = false;
+            if (registration.getPaymentStatus() == PaymentStatus.PAID
+                    && registration.getId() != null
+                    && (registration.getRegistrationNumber() == null || registration.getRegistrationNumber().isBlank())) {
+                registration.setRegistrationNumber(String.format("%05d", 11110 + registration.getId()));
+                registrationNumbersIssued++;
+                registrationChanged = true;
+            }
+
+            StudentProfile profile = user == null ? null : studentRepository.findByUserId(user.getId()).orElse(null);
+            boolean profileChanged = false;
+            if (profile != null && (profile.getRegistrationNumber() == null || profile.getRegistrationNumber().isBlank())
+                    && registration.getRegistrationNumber() != null && !registration.getRegistrationNumber().isBlank()) {
+                profile.setRegistrationNumber(registration.getRegistrationNumber());
+                studentRepository.save(profile);
+                profilesUpdated++;
+                profileChanged = true;
+            }
+
+            if (registrationChanged || user != registration.getUser() || profileChanged) {
+                registrationRepository.save(registration);
+            }
+        }
+
+        return Map.of(
+                "message", "Student records reconciled without deleting existing data",
+                "linked", linked,
+                "profilesUpdated", profilesUpdated,
+                "registrationNumbersIssued", registrationNumbersIssued
+        );
     }
 
     private StudentSummaryResponse summary(StudentProfile student) {
         User user = student.getUser();
+        StudentRegistration registration = user == null ? null : registrationRepository.findByUserId(user.getId()).orElse(null);
         return StudentSummaryResponse.builder()
                 .id(student.getId())
                 .fullName(student.getFullName())
@@ -87,6 +141,8 @@ public class AdminStudentService {
                 .bio(student.getBio())
                 .resumeUrl(student.getResumeUrl())
                 .applicationCount(applicationRepository.countByStudentId(student.getId()))
+                .registrationNumber(registration != null && registration.getRegistrationNumber() != null && !registration.getRegistrationNumber().isBlank()
+                        ? registration.getRegistrationNumber() : student.getRegistrationNumber())
                 .createdAt(user == null ? null : user.getCreatedAt())
                 .build();
     }

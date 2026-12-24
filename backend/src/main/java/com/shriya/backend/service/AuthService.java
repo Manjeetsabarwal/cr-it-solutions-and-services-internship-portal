@@ -89,20 +89,16 @@ studentProfileRepository.save(profile);
         String identifier = request == null || request.getEmail() == null ? "" : request.getEmail().trim();
         String password = request == null || request.getPassword() == null ? "" : request.getPassword();
         if (identifier.isBlank() || password.isBlank()) {
-            throw new IllegalArgumentException("Email/phone and password are required");
+            throw new IllegalArgumentException("Email, phone, registration number, or portal ID and password are required");
         }
 
-        Optional<StudentRegistration> registration = identifier.contains("@")
-                ? findRegistrationByEmail(identifier)
-                : findRegistrationByPhone(identifier);
+        Optional<StudentRegistration> registration = findRegistrationByIdentifier(identifier);
         if (registration.isPresent() && registration.get().getStatus() == RegistrationStatus.EXPIRED) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This internship account expired after the 3-month verification window");
         }
 
         User user = registration.flatMap(this::linkedStudentUser)
-                .orElseGet(() -> identifier.contains("@")
-                        ? findUserByEmail(identifier)
-                        : findUserByPhone(identifier));
+                .orElseGet(() -> findUserByIdentifier(identifier));
 
         if (user != null) {
             registrationRepository.findByUserId(user.getId()).ifPresent(userRegistration -> {
@@ -162,6 +158,18 @@ studentProfileRepository.save(profile);
         return selectRegistration(registrationRepository.findAllByEmailIgnoreCase(normalizeEmail(email)));
     }
 
+    private Optional<StudentRegistration> findRegistrationByIdentifier(String identifier) {
+        if (identifier.contains("@")) return findRegistrationByEmail(identifier);
+
+        Optional<StudentRegistration> byRegistrationNumber = registrationRepository.findByRegistrationNumberIgnoreCase(identifier);
+        if (byRegistrationNumber.isPresent()) return byRegistrationNumber;
+
+        Optional<StudentRegistration> byUniversityRollNumber = registrationRepository.findByUniversityRollNumberIgnoreCase(identifier);
+        if (byUniversityRollNumber.isPresent()) return byUniversityRollNumber;
+
+        return findRegistrationByPhone(identifier);
+    }
+
     private Optional<StudentRegistration> findRegistrationByPhone(String phone) {
         String normalized = normalizePhone(phone);
         if (normalized.length() < 7) return Optional.empty();
@@ -189,6 +197,14 @@ studentProfileRepository.save(profile);
             throw new IllegalStateException("Multiple accounts use this email. Please contact the administrator.");
         }
         return users.isEmpty() ? null : users.get(0);
+    }
+
+    private User findUserByIdentifier(String identifier) {
+        if (identifier.contains("@")) return findUserByEmail(identifier);
+        if (normalizePhone(identifier).length() >= 7) return findUserByPhone(identifier);
+        return studentProfileRepository.findByRegistrationNumberIgnoreCase(identifier)
+                .map(StudentProfile::getUser)
+                .orElse(null);
     }
 
     private StudentProfile profileFromRegistration(User user, StudentRegistration registration) {

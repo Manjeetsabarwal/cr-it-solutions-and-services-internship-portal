@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, FileCheck2, Loader2, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
-import { API_BASE_URL } from "../../services/api";
+import { resolveApiUrl } from "../../services/api";
 import { generateAcceptanceLetter, getMyDocuments, regenerateAcceptanceLetter } from "../../services/enrollmentService";
 
 function AcceptanceLetterCta() {
@@ -9,7 +9,7 @@ function AcceptanceLetterCta() {
     const [document, setDocument] = useState(null);
     const [loading, setLoading] = useState(true);
     const [working, setWorking] = useState(false);
-    const download = path => window.open(`${API_BASE_URL}${path.replace(/^\/api/, "")}`, "_blank", "noopener,noreferrer");
+    const download = path => window.open(resolveApiUrl(path), "_blank", "noopener,noreferrer");
     const load = () => getMyDocuments(userId).then(r => setDocument(r.data?.find(item => item.type === "ACCEPTANCE_LETTER") || null)).catch(() => {}).finally(() => setLoading(false));
     useEffect(() => { load(); }, []);
     const generate = async regenerate => {
